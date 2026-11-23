@@ -91,7 +91,10 @@ const METRIC_INSTRUCTIONS: Record<string, ReactNode> = {
     <div className="space-y-2 text-xs text-white leading-relaxed">
       <p className="text-white font-semibold">4) Attribute concordance</p>
       <p className="text-white">
-        Evaluate whether attribute, location, and side of the prompted pathology (finding) is accurate. Revisiting prompt structure: Right moderate pleural effusion = Right moderate (Attribute) + Pleural effusion (Finding).
+        Evaluate whether the attribute/location and side of the prompted pathology (finding) is accurate.
+      </p>
+      <p className="text-white">
+        Revisiting prompt structure: Right moderate pleural effusion = Right moderate (Attribute) + Pleural effusion (Finding).
       </p>
     </div>
   ),
@@ -438,6 +441,19 @@ export const EvaluationOverlay: React.FC<EvaluationOverlayProps> = ({
                 <p className="text-sm text-foreground whitespace-pre-wrap">
                   {structuredPromptText || 'No pathology to be inserted available'}
                 </p>
+                <details className="mt-3 text-xs text-white/80">
+                  <summary className="cursor-pointer text-medical-blue hover:underline">
+                    Understanding the prompt structure
+                  </summary>
+                  <div className="mt-2 space-y-1 leading-relaxed">
+                    <p>Each prompt consists of: <span className="font-semibold text-white">Attribute + Finding</span></p>
+                    <ul className="list-disc pl-5 space-y-1">
+                      <li><i>Right 6th rib fracture</i> → Right 6th rib (Attribute) + fracture (Finding)</li>
+                      <li><i>Mild cardiomegaly</i> → Mild (Attribute) + cardiomegaly (Finding)</li>
+                      <li><i>Right moderate pleural effusion</i> → Right moderate (Attribute) + pleural effusion (Finding)</li>
+                    </ul>
+                  </div>
+                </details>
               </div>
 
               {/* Evaluation Metrics */}
