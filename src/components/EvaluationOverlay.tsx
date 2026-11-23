@@ -37,7 +37,7 @@ const METRIC_GUIDELINES: Record<string, { 1: ReactNode; 0: ReactNode }> = {
     0: 'Wrong attribute, location, or side.'
   },
   [METRIC_KEY('Similarity Index')]: {
-    1: <>The background image looks <u>same</u> as the reference image.</>,
+    1: <>The background image looks the <u>same</u> as the reference image.</>,
     0: <>The background image looks <u>different</u> from the reference image.</>
   }
 };
