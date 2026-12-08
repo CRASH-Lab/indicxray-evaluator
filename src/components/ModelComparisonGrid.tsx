@@ -88,7 +88,7 @@ export const ModelComparisonGrid: React.FC<ModelComparisonGridProps> = ({
     <div className="flex-1 p-6">
       <div className="mb-6">
         <h2 className="text-2xl font-semibold text-foreground mb-2">Model Comparison</h2>
-        <p className="text-sm text-medical-gray">Evaluate generated variants against the ground truth.</p>
+        <p className="text-sm text-medical-gray">Evaluate generated variants against the reference image.</p>
       </div>
 
       <div className="grid grid-cols-3 gap-4">

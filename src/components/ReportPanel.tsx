@@ -36,7 +36,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
             : 'bg-medical-dark-gray/50 border-medical-dark-gray/30'
         )}
       >
-        {isGroundTruth ? 'Ground Truth' : title}
+        {isGroundTruth ? 'Reference Image' : title}
       </div>
 
       <div className="flex-1 p-4 overflow-y-auto report-panel space-y-4">

@@ -49,7 +49,7 @@ export const GroundTruthPanel: React.FC<GroundTruthPanelProps> = ({
       <div className="flex items-center gap-2 p-4 border-b border-medical-dark-gray/30">
         <div className="flex items-center gap-2 bg-medical-blue/10 border border-medical-blue/50 rounded px-3 py-1.5">
           <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-          <span className="text-sm font-medium text-medical-blue">GROUND TRUTH</span>
+          <span className="text-sm font-medium text-medical-blue">REFERENCE IMAGE</span>
         </div>
         <span className="text-xs bg-green-500/20 text-green-500 border border-green-500/50 rounded px-2 py-1">
           Validated
@@ -67,7 +67,7 @@ export const GroundTruthPanel: React.FC<GroundTruthPanelProps> = ({
           )}
           <img
             src={currentUrl}
-            alt="Ground Truth X-Ray"
+            alt="Reference X-Ray"
             onLoad={() => setIsLoaded(true)}
             onError={handleImageError}
             className={cn(

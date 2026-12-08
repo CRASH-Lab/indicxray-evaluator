@@ -289,7 +289,7 @@ export const EvaluationOverlay: React.FC<EvaluationOverlayProps> = ({
             {/* Ground Truth Image */}
               <div className="flex-1 flex flex-col relative border-r border-medical-dark-gray/50 bg-gradient-to-br from-blue-500/10 to-emerald-500/10">
                 <div className="absolute top-4 left-4 z-10 px-4 py-2 bg-emerald-500/30 rounded-lg text-sm font-bold text-emerald-100 backdrop-blur-sm border border-emerald-400/50">
-                  Ground Truth
+                  Reference Image
                 </div>
                 <div className="flex-1 flex items-center justify-center p-6">
                   {currentGroundTruthUrl ? (
@@ -309,7 +309,7 @@ export const EvaluationOverlay: React.FC<EvaluationOverlayProps> = ({
                       >
                         <img
                           src={currentGroundTruthUrl}
-                          alt="Ground Truth"
+                          alt="Reference Image"
                           className={cn(
                             "max-w-full max-h-full object-contain select-none pointer-events-none",
                             isGroundTruthRefreshing && "opacity-50 blur-sm",
@@ -319,7 +319,7 @@ export const EvaluationOverlay: React.FC<EvaluationOverlayProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="text-medical-gray">No ground truth image available</div>
+                    <div className="text-medical-gray">No reference image available</div>
                   )}
                 </div>
                 {/* Ground Truth Zoom Controls */}
