@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { saveCaseNavigationManifest } from '@/hooks/use-case-navigation'
+import { TutorialVideo, TutorialTopics, TUTORIAL_TITLE } from '@/components/TutorialVideo'
 
 type CaseStatusFilter = 'all' | 'pending' | 'in_progress' | 'completed'
 
@@ -627,29 +628,14 @@ function DoctorCases() {
       </div>
 
       <Dialog open={isTutorialOpen} onOpenChange={setIsTutorialOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Stage 1: Clinical Diagnosis Tutorial</DialogTitle>
+            <DialogTitle>{TUTORIAL_TITLE}</DialogTitle>
           </DialogHeader>
 
-          <div className="w-full bg-slate-900/50 rounded-lg p-12 flex flex-col items-center justify-center min-h-96 border-2 border-dashed border-slate-700">
-            <Play className="w-16 h-16 text-blue-400 mb-4 opacity-50" />
-            <p className="text-gray-400 text-center text-lg mb-2">Tutorial Video Placeholder</p>
-            <p className="text-gray-500 text-sm text-center">
-              Tutorial content will be displayed here.<br />
-              This will be replaced with a video file or GIF from Supabase storage.
-            </p>
-          </div>
+          <TutorialVideo />
 
-          <div className="mt-6 text-sm text-gray-400 bg-slate-800/50 rounded p-4">
-            <p className="font-semibold text-white mb-2">Tutorial Topics:</p>
-            <ul className="list-disc list-inside space-y-1 text-xs">
-              <li>How to navigate X-ray images</li>
-              <li>Identifying clinical findings</li>
-              <li>Writing effective clinical reports</li>
-              <li>Submitting your evaluation</li>
-            </ul>
-          </div>
+          <TutorialTopics />
 
           <div className="flex gap-3 mt-6">
             <Button

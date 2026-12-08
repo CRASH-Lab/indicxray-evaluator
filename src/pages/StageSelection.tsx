@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Stethoscope, Play } from 'lucide-react'
+import { TutorialVideo, TutorialTopics, TUTORIAL_TITLE } from '@/components/TutorialVideo'
 // import { BrainCircuit } from 'lucide-react'
 
 const HIDE_TUTORIAL_PROMPT_KEY = 'indicxray_hideTutorialPrompt'
@@ -96,31 +97,16 @@ function StageSelection() {
         */}
       </div>
 
-      {/* Tutorial Modal - Placeholder for Video/GIF */}
+      {/* Tutorial Modal */}
       <Dialog open={isTutorialOpen} onOpenChange={setIsTutorialOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Stage 1: Clinical Diagnosis Tutorial</DialogTitle>
+            <DialogTitle>{TUTORIAL_TITLE}</DialogTitle>
           </DialogHeader>
           
-          <div className="w-full bg-slate-900/50 rounded-lg p-12 flex flex-col items-center justify-center min-h-96 border-2 border-dashed border-slate-700">
-            <Play className="w-16 h-16 text-blue-400 mb-4 opacity-50" />
-            <p className="text-gray-400 text-center text-lg mb-2">Tutorial Video Placeholder</p>
-            <p className="text-gray-500 text-sm text-center">
-              Tutorial content will be displayed here.<br />
-              This will be replaced with a video file or GIF from Supabase storage.
-            </p>
-          </div>
+          <TutorialVideo />
 
-          <div className="mt-6 text-sm text-gray-400 bg-slate-800/50 rounded p-4">
-            <p className="font-semibold text-white mb-2">Tutorial Topics:</p>
-            <ul className="list-disc list-inside space-y-1 text-xs">
-              <li>How to navigate X-ray images</li>
-              <li>Identifying clinical findings</li>
-              <li>Writing effective clinical reports</li>
-              <li>Submitting your evaluation</li>
-            </ul>
-          </div>
+          <TutorialTopics />
 
           <div className="flex gap-3 mt-6">
             <Button 
@@ -145,46 +131,33 @@ function StageSelection() {
 
       {/* Login Tutorial Prompt Modal */}
       <Dialog open={showLoginTutorialPrompt} onOpenChange={setShowLoginTutorialPrompt}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-center">Welcome to Stage 1 Evaluation</DialogTitle>
+            <DialogTitle className="text-center">Welcome to the Evaluation</DialogTitle>
           </DialogHeader>
-          
-          <div className="py-6 text-center">
-            <div className="mx-auto bg-blue-500/10 p-4 rounded-full w-fit mb-4">
-              <Play className="w-12 h-12 text-blue-400" />
+
+          <p className="text-gray-400 text-sm text-center">
+            Please watch this short tutorial before you start evaluating cases.
+          </p>
+
+          <TutorialVideo />
+
+          <div className="flex items-center justify-between gap-4 pt-2">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="dontShowAgain"
+                checked={dontShowAgain}
+                onCheckedChange={(checked) => setDontShowAgain(checked === true)}
+              />
+              <Label htmlFor="dontShowAgain" className="text-sm text-gray-400 cursor-pointer select-none">
+                Don't show this again
+              </Label>
             </div>
-            <p className="text-gray-300 mb-2 font-medium">Want to learn how to evaluate X-ray images?</p>
-            <p className="text-gray-400 text-sm">
-              We recommend watching a quick tutorial to familiarize yourself with the evaluation process.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 py-1">
-            <Checkbox
-              id="dontShowAgain"
-              checked={dontShowAgain}
-              onCheckedChange={(checked) => setDontShowAgain(checked === true)}
-            />
-            <Label htmlFor="dontShowAgain" className="text-sm text-gray-400 cursor-pointer select-none">
-              Don't show this again
-            </Label>
-          </div>
-
-          <div className="flex gap-3 flex-col-reverse">
             <Button
-              variant="outline"
+              className="bg-blue-600 hover:bg-blue-700 px-8"
               onClick={() => dismissTutorialPrompt(false)}
-              className="w-full"
             >
-              Skip Tutorial
-            </Button>
-            <Button
-              className="w-full bg-blue-600 hover:bg-blue-700"
-              onClick={() => dismissTutorialPrompt(true)}
-            >
-              <Play className="w-4 h-4 mr-2" />
-              Watch Tutorial
+              Continue
             </Button>
           </div>
         </DialogContent>
