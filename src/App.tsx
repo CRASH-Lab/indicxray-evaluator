@@ -3,6 +3,7 @@ import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { CasesGate } from '@/components/CasesLocked'
 
 import NotFound from './pages/NotFound'
 import RadId from './pages/RadId'
@@ -60,8 +61,8 @@ const App = () => (
           <Route path="/select-stage/:userId" element={<StageSelection />} />
           
           {/* Stage 1 Routes */}
-          <Route path="/doctor/:doctorId" element={<DoctorCases />} />
-          <Route path="/rad/:radId" element={<IndexWrapper />} />
+          <Route path="/doctor/:doctorId" element={<CasesGate><DoctorCases /></CasesGate>} />
+          <Route path="/rad/:radId" element={<CasesGate><IndexWrapper /></CasesGate>} />
           
           {/* Stage 2 Routes */}
           <Route path="/stage2/:doctorId" element={<GalleryView />} />
