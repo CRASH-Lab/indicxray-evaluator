@@ -6,8 +6,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Stethoscope, Play } from 'lucide-react'
-import { CasesLockedNotice } from '@/components/CasesLocked'
-import { casesOpen } from '@/lib/runtimeConfig'
 import { TutorialVideo, TutorialTopics, TUTORIAL_TITLE } from '@/components/TutorialVideo'
 // import { BrainCircuit } from 'lucide-react'
 
@@ -57,8 +55,7 @@ function StageSelection() {
       
       <div className="grid grid-cols-1 gap-8">
         
-        {/* Stage 1 Option (hidden until CASES_OPEN=true) */}
-        {!casesOpen() ? <CasesLockedNotice /> : (
+        {/* Stage 1 Option */}
         <Card className="hover:border-primary/50 transition-colors cursor-pointer bg-medical-dark-gray border-medical-gray" onClick={() => navigate(`/doctor/${userId}`)}>
           <CardHeader className="text-center pb-2">
             <div className="mx-auto bg-blue-500/10 p-4 rounded-full w-fit mb-4">
@@ -82,7 +79,6 @@ function StageSelection() {
             <Button className="w-full bg-blue-600 hover:bg-blue-700">Enter Stage 1</Button>
           </CardContent>
         </Card>
-        )}
 
         {/* Stage 2 is temporarily hidden for evaluators. Keep this block for easy re-enable later. */}
         {/*
