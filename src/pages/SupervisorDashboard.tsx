@@ -80,11 +80,14 @@ import {
   adminGetEvaluations,
   adminGetAllEvaluatorEvaluations,
   adminGetEvaluatorInterraterSummary,
-  adminGetStage2Stats
+  adminGetStage2Stats,
+  adminGetRoundProgress,
+  type RoundProgress,
 } from '@/services'
 import {
   SUPERVISOR_ROUND_OPTIONS,
   supervisorRoundFromParams,
+  supervisorRoundLabel,
 } from '@/lib/supervisorRound'
 import {
   downloadCsv,
@@ -244,6 +247,9 @@ function SupervisorDashboard() {
   const [interraterSummary, setInterraterSummary] = useState<InterraterSummary | null>(null)
   const [metrics, setMetrics] = useState<Metric[]>([])
   const [stage2Stats, setStage2Stats] = useState<any>(null)
+  const [roundProgress, setRoundProgress] = useState<RoundProgress | null>(null)
+  const [roundProgressLoading, setRoundProgressLoading] = useState(false)
+  const [roundProgressError, setRoundProgressError] = useState('')
   const [selectedEvaluator, setSelectedEvaluator] = useState<string | null>(initialEvaluator)
   const [evaluatorPickerOpen, setEvaluatorPickerOpen] = useState(false)
   const [caseTab, setCaseTab] = useState<'original' | 'cross'>('original')
@@ -436,6 +442,24 @@ function SupervisorDashboard() {
     }
     
     fetchData()
+  }, [round])
+
+  // Per-evaluator case counts for the selected round (Evaluators tab)
+  useEffect(() => {
+    let active = true
+    setRoundProgressLoading(true)
+    setRoundProgressError('')
+    adminGetRoundProgress(round)
+      .then((data) => { if (active) setRoundProgress(data) })
+      .catch((err) => {
+        console.error('Error fetching round progress:', err)
+        if (active) {
+          setRoundProgress(null)
+          setRoundProgressError('Could not load progress. Refresh the page to try again.')
+        }
+      })
+      .finally(() => { if (active) setRoundProgressLoading(false) })
+    return () => { active = false }
   }, [round])
 
   // Paginated evaluations — only used for the "all evaluations" flat table (no evaluator selected)
@@ -883,6 +907,93 @@ function SupervisorDashboard() {
     }
     setEvaluationsPage(1)
     setSearchParams(params, { replace: true })
+  }
+
+  const renderRoundProgress = () => {
+    const roundLabel = supervisorRoundLabel(round)
+    const formatLastActive = (value: string | null) => {
+      if (!value) return '—'
+      const date = new Date(value)
+      return `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+    }
+
+    return (
+      <div className="mb-6 rounded-xl border border-border/60 bg-slate-950/60 p-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <p className="text-sm font-medium text-white">{roundLabel} progress</p>
+            <p className="text-xs text-slate-400">
+              A case is done when every model output in it has been scored. Click a row to select that evaluator.
+            </p>
+          </div>
+          {roundProgress && (
+            <span className="rounded-full border border-slate-700/70 bg-slate-800/70 px-3 py-1 text-xs font-semibold text-slate-200">
+              {roundProgress.totals.completed_cases} / {roundProgress.totals.assigned_cases} cases done
+            </span>
+          )}
+        </div>
+
+        {roundProgressLoading && !roundProgress ? (
+          <div className="flex justify-center py-6">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          </div>
+        ) : roundProgressError ? (
+          <p className="py-4 text-sm text-red-400">{roundProgressError}</p>
+        ) : !roundProgress || roundProgress.evaluators.length === 0 ? (
+          <p className="py-4 text-sm text-muted-foreground">No cases assigned in {roundLabel.toLowerCase()}.</p>
+        ) : (
+          <div className={roundProgressLoading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Evaluator</TableHead>
+                  <TableHead className="w-[38%]">Cases done</TableHead>
+                  <TableHead className="text-right">In progress</TableHead>
+                  <TableHead className="text-right">Not started</TableHead>
+                  <TableHead className="text-right">Scores</TableHead>
+                  <TableHead className="text-right">Last active</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {roundProgress.evaluators.map((row) => {
+                  const percent = getCompletionPercent(row.completed_cases, row.assigned_cases)
+                  const isSelected = String(selectedEvaluator) === row.evaluator_id
+                  return (
+                    <TableRow
+                      key={row.evaluator_id}
+                      className={`cursor-pointer ${isSelected ? 'bg-primary/10' : ''}`}
+                      onClick={() => handleEvaluatorSelect(row.evaluator_id)}
+                    >
+                      <TableCell>
+                        <div className="font-medium text-white">{row.name}</div>
+                        <div className="text-xs text-muted-foreground">{row.email}</div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <span className="w-20 shrink-0 font-semibold tabular-nums text-white">
+                            {row.completed_cases} / {row.assigned_cases}
+                          </span>
+                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800">
+                            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${percent}%` }} />
+                          </div>
+                          <span className="w-10 shrink-0 text-right text-xs tabular-nums text-slate-400">
+                            {Math.round(percent)}%
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{row.in_progress_cases}</TableCell>
+                      <TableCell className="text-right tabular-nums">{row.not_started_cases}</TableCell>
+                      <TableCell className="text-right tabular-nums">{row.scores_submitted}</TableCell>
+                      <TableCell className="text-right text-xs text-slate-400">{formatLastActive(row.last_activity_at)}</TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+    )
   }
 
   const handleTabChange = (nextTab: string) => {
@@ -1363,6 +1474,7 @@ function SupervisorDashboard() {
               <CardDescription>Choose a registered evaluator from the dropdown to review their details or open their evaluations.</CardDescription>
             </CardHeader>
             <CardContent className="px-6 pb-6">
+              {renderRoundProgress()}
               {loading.evaluators ? (
                 <div className="flex justify-center py-8">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />

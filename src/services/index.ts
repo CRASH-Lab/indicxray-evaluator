@@ -547,6 +547,30 @@ async function adminGetAssignments(round?: SupervisorRound) {
   }
 }
 
+export interface RoundProgressRow {
+  evaluator_id: string;
+  name: string;
+  email: string;
+  assigned_cases: number;
+  completed_cases: number;
+  in_progress_cases: number;
+  not_started_cases: number;
+  scores_submitted: number;
+  last_activity_at: string | null;
+}
+
+export interface RoundProgress {
+  round: number | 'all';
+  evaluators: RoundProgressRow[];
+  totals: Omit<RoundProgressRow, 'evaluator_id' | 'name' | 'email' | 'last_activity_at'>;
+}
+
+// Per-evaluator case counts for one round, in a single request.
+async function adminGetRoundProgress(round?: SupervisorRound): Promise<RoundProgress> {
+  const response = await instance.get("admin/progress/", { params: roundParams(round) });
+  return response.data;
+}
+
 async function adminGetEvaluations(params?: {
   page?: number;
   pageSize?: number;
@@ -707,6 +731,7 @@ export {
   adminUpdateUser,
   adminDeleteUser,
   adminGetAssignments,
+  adminGetRoundProgress,
   adminGetEvaluations,
   adminGetAllEvaluatorEvaluations,
   adminGetEvaluatorInterraterSummary,
