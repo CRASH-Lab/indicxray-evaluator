@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Download, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { adminRunReliabilityReport } from '@/services'
+import { supervisorRoundFromParams, supervisorRoundLabel } from '@/lib/supervisorRound'
 import {
   downloadCsv,
   downloadWorkbook,
@@ -88,6 +89,9 @@ const getAnalysisErrorMessage = (err: unknown) => {
 
 function SupervisorAnalysis() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const round = supervisorRoundFromParams(searchParams)
+  const roundLabel = supervisorRoundLabel(round)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [report, setReport] = useState<ReliabilityResponse | null>(null)
@@ -101,7 +105,7 @@ function SupervisorAnalysis() {
     setLoading(true)
     setError('')
     try {
-      const data = await adminRunReliabilityReport()
+      const data = await adminRunReliabilityReport(round)
       setReport(data as ReliabilityResponse)
     } catch (err) {
       console.error('Failed to run reliability analysis:', err)
@@ -115,14 +119,14 @@ function SupervisorAnalysis() {
     if (!report) return
     const sheets = reliabilityReportSheets(report, MODEL_NAME_MAP)
     const columns = analysisExportColumns ?? getCsvColumns(sheets)
-    downloadCsv(makeReportFilename(['analysis-report'], 'csv'), flattenSheetsForCsv(sheets, columns))
+    downloadCsv(makeReportFilename(['analysis-report', roundLabel], 'csv'), flattenSheetsForCsv(sheets, columns))
   }
 
   const handleSaveExcel = () => {
     if (!report) return
     const sheets = reliabilityReportSheets(report, MODEL_NAME_MAP)
     const columns = analysisExportColumns ?? getCsvColumns(sheets)
-    downloadWorkbook(makeReportFilename(['analysis-report'], 'xlsx'), filterSheetsByColumns(sheets, columns))
+    downloadWorkbook(makeReportFilename(['analysis-report', roundLabel], 'xlsx'), filterSheetsByColumns(sheets, columns))
   }
 
   const renderAnalysisExportMenu = (format: 'csv' | 'excel') => {
@@ -218,7 +222,7 @@ function SupervisorAnalysis() {
                 {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {loading ? 'Running analysis' : hasReport ? 'Latest analysis ready' : 'Ready to run'}
               </div>
-              <CardTitle className={hasReport ? '' : 'text-3xl'}>Supervisor Analysis</CardTitle>
+              <CardTitle className={hasReport ? '' : 'text-3xl'}>Supervisor Analysis · {roundLabel}</CardTitle>
               <CardDescription className={hasReport ? '' : 'mt-3 text-base'}>
                 Run inter-rater, PABAK, and Gwet AC1 reports for cross-assigned Stage 1 evaluations.
               </CardDescription>

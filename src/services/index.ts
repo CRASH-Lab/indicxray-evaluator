@@ -410,6 +410,13 @@ async function completeAssignment(assignmentId: string) {
 const getEvaluatorCasesWithDetails = getEvaluatorAssignments; // Map to new function for now
 
 // Supervisor functions
+
+// Round the supervisor views are limited to. The backend reads it from the
+// `round` query parameter and treats a missing value as the active round.
+export type SupervisorRound = string; // a round number such as "2", or "all"
+
+const roundParams = (round?: SupervisorRound) => (round ? { round } : {});
+
 async function getAllCases() {
   try {
     // For now, return empty list or mock data if endpoint doesn't exist yet
@@ -457,9 +464,11 @@ async function getAllEvaluations() {
   }
 }
 
-async function getEvaluatorCases(evaluatorId: string) {
+async function getEvaluatorCases(evaluatorId: string, round?: SupervisorRound) {
   try {
-    const response = await instance.get(`users/${evaluatorId}/assignments/`);
+    const response = await instance.get(`users/${evaluatorId}/assignments/`, {
+      params: roundParams(round),
+    });
     const data = response.data;
 
     // Transform or return straight if format matches
@@ -526,9 +535,11 @@ async function adminDeleteUser(userId: string) {
   }
 }
 
-async function adminGetAssignments() {
+async function adminGetAssignments(round?: SupervisorRound) {
   try {
-    const response = await instance.get("admin/assignments/");
+    const response = await instance.get("admin/assignments/", {
+      params: roundParams(round),
+    });
     return response.data.assignments || [];
   } catch (error) {
     console.error("Error fetching admin assignments:", error);
@@ -540,6 +551,7 @@ async function adminGetEvaluations(params?: {
   page?: number;
   pageSize?: number;
   evaluatorId?: string | null;
+  round?: SupervisorRound;
 }) {
   try {
     const response = await instance.get("admin/evaluations/", {
@@ -547,6 +559,7 @@ async function adminGetEvaluations(params?: {
         page: params?.page ?? 1,
         page_size: params?.pageSize ?? 100,
         ...(params?.evaluatorId ? { evaluator_id: params.evaluatorId } : {}),
+        ...roundParams(params?.round),
       },
     });
     return response.data;
@@ -563,9 +576,11 @@ async function adminGetEvaluations(params?: {
   }
 }
 
-async function adminGetAllEvaluatorEvaluations(evaluatorId: string) {
+async function adminGetAllEvaluatorEvaluations(evaluatorId: string, round?: SupervisorRound) {
   try {
-    const response = await instance.get(`admin/evaluator/${evaluatorId}/evaluations/`);
+    const response = await instance.get(`admin/evaluator/${evaluatorId}/evaluations/`, {
+      params: roundParams(round),
+    });
     return response.data.results as Array<{
       id: string;
       score: number;
@@ -594,10 +609,11 @@ async function adminGetAllEvaluatorEvaluations(evaluatorId: string) {
 async function adminGetEvaluatorInterraterSummary(
   evaluatorId: string,
   assignmentType: 'all' | 'original' | 'cross' = 'all',
+  round?: SupervisorRound,
 ) {
   try {
     const response = await instance.get(`admin/evaluator/${evaluatorId}/interrater-summary/`, {
-      params: { assignment_type: assignmentType },
+      params: { assignment_type: assignmentType, ...roundParams(round) },
     });
     return response.data;
   } catch (error) {
@@ -649,9 +665,11 @@ async function adminGetStage2Stats() {
   }
 }
 
-async function adminRunReliabilityReport() {
+async function adminRunReliabilityReport(round?: SupervisorRound) {
   try {
-    const response = await instance.post("admin/reports/reliability/");
+    const response = await instance.post("admin/reports/reliability/", null, {
+      params: roundParams(round),
+    });
     return response.data;
   } catch (error) {
     console.error("Error running reliability report:", error);

@@ -83,6 +83,10 @@ import {
   adminGetStage2Stats
 } from '@/services'
 import {
+  SUPERVISOR_ROUND_OPTIONS,
+  supervisorRoundFromParams,
+} from '@/lib/supervisorRound'
+import {
   downloadCsv,
   downloadWorkbook,
   filterSheetsByColumns,
@@ -230,6 +234,7 @@ function SupervisorDashboard() {
   const initialTab = searchParams.get('tab') || 'evaluations'
   const initialPage = Math.max(1, Number.parseInt(searchParams.get('page') || '1', 10) || 1)
   const initialEvaluator = searchParams.get('evaluator')
+  const round = supervisorRoundFromParams(searchParams)
 
   const [activeTab, setActiveTab] = useState(initialTab)
   const [evaluators, setEvaluators] = useState<Evaluator[]>([])
@@ -398,7 +403,7 @@ function SupervisorDashboard() {
         
         // Fetch all assignments (Cases)
         setLoading(prev => ({ ...prev, cases: true }))
-        const assignmentsData = await adminGetAssignments()
+        const assignmentsData = await adminGetAssignments(round)
         
         // Map assignments to "Cases" format
         const mappedCases = assignmentsData.map((a: any) => ({
@@ -431,7 +436,7 @@ function SupervisorDashboard() {
     }
     
     fetchData()
-  }, [])
+  }, [round])
 
   // Paginated evaluations — only used for the "all evaluations" flat table (no evaluator selected)
   useEffect(() => {
@@ -443,6 +448,7 @@ function SupervisorDashboard() {
         const evaluationsData = await adminGetEvaluations({
           page: evaluationsPage,
           pageSize: evaluationsPageSize,
+          round,
         })
 
         setEvaluations(evaluationsData.results || [])
@@ -463,7 +469,7 @@ function SupervisorDashboard() {
     }
 
     fetchEvaluations()
-  }, [evaluationsPage, evaluationsPageSize, selectedEvaluator])
+  }, [evaluationsPage, evaluationsPageSize, selectedEvaluator, round])
 
   // Fetch all evaluations for a specific evaluator (no pagination) when one is selected
   useEffect(() => {
@@ -475,7 +481,7 @@ function SupervisorDashboard() {
     async function fetchEvaluatorEvaluations() {
       try {
         setLoading(prev => ({ ...prev, evaluatorEvaluations: true }))
-        const data = await adminGetAllEvaluatorEvaluations(selectedEvaluator!)
+        const data = await adminGetAllEvaluatorEvaluations(selectedEvaluator!, round)
         setEvaluatorEvaluations(data as (Evaluation & { is_cross_assigned: boolean })[])
       } catch (err) {
         console.error('Error fetching evaluator evaluations:', err)
@@ -486,11 +492,11 @@ function SupervisorDashboard() {
     }
 
     fetchEvaluatorEvaluations()
-  }, [selectedEvaluator])
+  }, [selectedEvaluator, round])
 
   useEffect(() => {
     setInterraterExportColumns(null)
-  }, [selectedEvaluator, caseTab])
+  }, [selectedEvaluator, caseTab, round])
 
   useEffect(() => {
     if (!selectedEvaluator) {
@@ -504,7 +510,7 @@ function SupervisorDashboard() {
       try {
         setInterraterSummary(null)
         setLoading(prev => ({ ...prev, interraterSummary: true }))
-        const data = await adminGetEvaluatorInterraterSummary(selectedEvaluator!, caseTab)
+        const data = await adminGetEvaluatorInterraterSummary(selectedEvaluator!, caseTab, round)
         if (mounted) {
           setInterraterSummary(data as InterraterSummary | null)
         }
@@ -522,7 +528,7 @@ function SupervisorDashboard() {
     return () => {
       mounted = false
     }
-  }, [selectedEvaluator, caseTab])
+  }, [selectedEvaluator, caseTab, round])
   
   // Add a utility method to load case details if needed
   const fetchCaseDetailIfNeeded = async (caseId: string) => {
@@ -867,6 +873,16 @@ function SupervisorDashboard() {
     localStorage.removeItem('userId')
     localStorage.removeItem('userRole')
     navigate('/supervisor', { replace: true })
+  }
+
+  const handleRoundChange = (nextRound: string) => {
+    const params = new URLSearchParams(searchParams)
+    params.set('round', nextRound)
+    if (params.has('page')) {
+      params.set('page', '1')
+    }
+    setEvaluationsPage(1)
+    setSearchParams(params, { replace: true })
   }
 
   const handleTabChange = (nextTab: string) => {
@@ -1271,10 +1287,25 @@ function SupervisorDashboard() {
               <CardDescription>Review evaluator performance and case evaluations</CardDescription>
             </div>
             <div className="flex flex-wrap justify-end gap-2">
+              <Select value={round} onValueChange={handleRoundChange}>
+                <SelectTrigger
+                  aria-label="Round"
+                  className="w-[140px] border-slate-700 bg-slate-950/80 text-white"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SUPERVISOR_ROUND_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Button
                 variant="outline"
                 className="border-slate-700 bg-slate-950/80 text-white transition-colors hover:border-primary/70 hover:bg-primary/15 hover:text-primary"
-                onClick={() => navigate('/supervisor/analysis')}
+                onClick={() => navigate(`/supervisor/analysis?round=${round}`)}
               >
                 Analysis
               </Button>
